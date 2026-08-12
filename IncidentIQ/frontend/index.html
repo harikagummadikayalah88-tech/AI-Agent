@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IncidentIQ — Incident memory, not incident amnesia</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <div class="brand-text">
+        <span class="brand-name">IncidentIQ</span>
+        <span class="brand-tag">memory-driven incident response</span>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="report">Report</button>
+      <button class="tab" data-view="incidents">Incidents</button>
+      <button class="tab" data-view="memory">Memory</button>
+    </nav>
+    <div class="topbar-actions">
+      <button id="seedBtn" class="ghost-btn" title="Load sample incidents into Hindsight">Seed demo memory</button>
+      <button id="resetBtn" class="ghost-btn danger" title="Wipe all incidents and memory">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- Stats strip -->
+  <section class="stats-strip" id="statsStrip">
+    <div class="stat">
+      <span class="stat-value" id="statTotal">–</span>
+      <span class="stat-label">Incidents learned</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="statSolutions">–</span>
+      <span class="stat-label">Successful solutions</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="statRepeated">–</span>
+      <span class="stat-label">Repeated problems</span>
+    </div>
+    <div class="stat stat-services">
+      <span class="stat-label">Services in memory</span>
+      <div class="chip-row" id="statServices"><span class="dim">none yet</span></div>
+    </div>
+  </section>
+
+  <!-- REPORT VIEW -->
+  <section class="view active" id="view-report">
+    <div class="grid-2">
+      <div class="panel">
+        <h2 class="panel-title">Report an incident</h2>
+        <p class="panel-sub">Describe what's happening. IncidentIQ will analyze it and search memory for anything like it.</p>
+        <form id="incidentForm" class="form">
+          <label>Title
+            <input type="text" name="title" placeholder="e.g. Payment API database connection errors" required />
+          </label>
+          <label>Error message
+            <textarea name="error_message" rows="3" placeholder="Paste the error / stack trace / symptom" required></textarea>
+          </label>
+          <div class="form-row">
+            <label>Service
+              <input type="text" name="service" placeholder="e.g. Payment API" required />
+            </label>
+            <label>Severity
+              <select name="severity">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Environment
+              <select name="environment">
+                <option value="production" selected>Production</option>
+                <option value="staging">Staging</option>
+                <option value="development">Development</option>
+              </select>
+            </label>
+          </div>
+          <label>Description <span class="optional">(optional)</span>
+            <textarea name="description" rows="2" placeholder="Any extra context"></textarea>
+          </label>
+          <button type="submit" class="primary-btn">Analyze incident</button>
+        </form>
+      </div>
+
+      <div class="panel" id="analysisPanel">
+        <h2 class="panel-title">Analysis</h2>
+        <div id="analysisEmpty" class="empty-state">
+          <div class="empty-icon">◇</div>
+          <p>Submit an incident to see the AI analysis and any relevant memory from past incidents.</p>
+        </div>
+        <div id="analysisResult" class="hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INCIDENTS VIEW -->
+  <section class="view" id="view-incidents">
+    <div class="panel">
+      <div class="panel-header-row">
+        <h2 class="panel-title">All incidents</h2>
+        <button class="ghost-btn small" id="refreshIncidentsBtn">Refresh</button>
+      </div>
+      <div id="incidentsList" class="incident-list"></div>
+    </div>
+  </section>
+
+  <!-- MEMORY VIEW -->
+  <section class="view" id="view-memory">
+    <div class="panel">
+      <div class="panel-header-row">
+        <h2 class="panel-title">Hindsight memory</h2>
+        <button class="ghost-btn small" id="refreshMemoryBtn">Refresh</button>
+      </div>
+      <p class="panel-sub">Everything IncidentIQ has learned from resolved incidents. This is what makes recall possible.</p>
+      <div id="memoryList" class="memory-list"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Resolve modal -->
+<div class="modal-overlay hidden" id="resolveModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Resolve &amp; teach IncidentIQ</h3>
+      <button class="modal-close" id="resolveModalClose">×</button>
+    </div>
+    <p class="panel-sub">This is stored in Hindsight so IncidentIQ recognizes this pattern next time.</p>
+    <form id="resolveForm" class="form">
+      <label>Root cause
+        <textarea name="root_cause" rows="2" required placeholder="What actually caused this?"></textarea>
+      </label>
+      <label>Solution
+        <textarea name="solution" rows="2" required placeholder="What fixed it?"></textarea>
+      </label>
+      <label>Lessons learned <span class="optional">(optional)</span>
+        <textarea name="lessons_learned" rows="2" placeholder="What should change to prevent this?"></textarea>
+      </label>
+      <button type="submit" class="primary-btn">Store in Hindsight memory</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

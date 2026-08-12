@@ -1,0 +1,68 @@
+[
+  {
+    "title": "Database connection errors",
+    "error_message": "psycopg2.OperationalError: FATAL: remaining connection slots are reserved",
+    "service": "Payment API",
+    "severity": "high",
+    "environment": "production",
+    "root_cause": "Connection pool exhaustion caused by a spike in checkout traffic",
+    "solution": "Increased database connection pool size from 50 to 100 and added pool usage alerting",
+    "lessons_learned": "Add autoscaling on the connection pool tied to traffic metrics",
+    "outcome": "resolved"
+  },
+  {
+    "title": "API returning HTTP 500 errors",
+    "error_message": "TimeoutError: upstream request to inventory-service timed out after 30s",
+    "service": "Orders",
+    "severity": "high",
+    "environment": "production",
+    "root_cause": "Inventory service was under heavy load after a marketing campaign launch",
+    "solution": "Added a circuit breaker and cached inventory lookups for 60 seconds",
+    "lessons_learned": "Coordinate load testing before marketing campaigns",
+    "outcome": "resolved"
+  },
+  {
+    "title": "High CPU usage on order processing hosts",
+    "error_message": "CPU utilization sustained above 95% for 20 minutes",
+    "service": "Orders",
+    "severity": "medium",
+    "environment": "production",
+    "root_cause": "A retry storm from a misconfigured client caused redundant order recalculation",
+    "solution": "Fixed client retry backoff and added rate limiting on the recalculation endpoint",
+    "lessons_learned": "Enforce exponential backoff in all internal service clients",
+    "outcome": "resolved"
+  },
+  {
+    "title": "Out-of-memory crash on auth workers",
+    "error_message": "java.lang.OutOfMemoryError: Java heap space",
+    "service": "Authentication",
+    "severity": "critical",
+    "environment": "production",
+    "root_cause": "Session cache grew unbounded because expired sessions were never evicted",
+    "solution": "Added TTL-based eviction to the session cache and increased heap size as a stopgap",
+    "lessons_learned": "Always set explicit TTL/eviction policy on in-memory caches",
+    "outcome": "resolved"
+  },
+  {
+    "title": "Deployment failed after configuration change",
+    "error_message": "Deploy pipeline failed: missing environment variable DATABASE_URL",
+    "service": "Database",
+    "severity": "medium",
+    "environment": "staging",
+    "root_cause": "A required environment variable was removed during a secrets-rotation cleanup",
+    "solution": "Restored the environment variable and added a pre-deploy config validation step",
+    "lessons_learned": "Add automated config diffing to the CI pipeline before deploy",
+    "outcome": "resolved"
+  },
+  {
+    "title": "Users unable to log in",
+    "error_message": "401 Unauthorized: token signature verification failed",
+    "service": "Authentication",
+    "severity": "critical",
+    "environment": "production",
+    "root_cause": "Signing key rotation was not propagated to all authentication nodes",
+    "solution": "Rolled back key rotation, then re-rolled it with a synchronized deployment across all nodes",
+    "lessons_learned": "Key rotations must be deployed atomically across the whole fleet",
+    "outcome": "resolved"
+  }
+]

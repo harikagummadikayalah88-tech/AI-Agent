@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+data/hindsight_store.json
+data/incidents_store.json
+.venv/
+venv/
